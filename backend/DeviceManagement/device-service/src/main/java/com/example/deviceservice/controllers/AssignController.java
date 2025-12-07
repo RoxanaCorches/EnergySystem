@@ -1,10 +1,13 @@
 package com.example.deviceservice.controllers;
 
+import com.example.deviceservice.dtos.DeviceDTO;
 import com.example.deviceservice.dtos.ViewUsersDevicesDTO;
 import com.example.deviceservice.services.UserDeviceService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,15 +21,13 @@ public class AssignController {
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<?> getDevicesForUser(@PathVariable UUID userId) {
-        System.out.println("Fetching devices for user " + userId);
+    public ResponseEntity<List<DeviceDTO>> getDevicesForUser(@PathVariable UUID userId) {
         try {
-            var result = userDeviceService.getDevicesForUser(userId);
-            System.out.println("Found devices: " + result.size());
-            return ResponseEntity.ok(result);
+            List<DeviceDTO> devices = userDeviceService.getDevicesForUser(userId);
+            return ResponseEntity.ok(devices);
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.internalServerError().body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.emptyList());
         }
     }
 
@@ -40,15 +41,5 @@ public class AssignController {
     public ResponseEntity<String> assignDevice(@PathVariable UUID userId, @PathVariable UUID deviceId) {
         String result = userDeviceService.assignDeviceToUser(userId, deviceId);
         return ResponseEntity.ok(result);
-    }
-
-    @DeleteMapping("/{userId}/{deviceId}")
-    public ResponseEntity<String> unassignDevice(@PathVariable UUID userId, @PathVariable UUID deviceId) {
-        boolean removed = userDeviceService.unassignDeviceFromUser(userId, deviceId);
-        if (removed) {
-            return ResponseEntity.ok("Unassigned device " + deviceId + " from user " + userId);
-        } else {
-            return ResponseEntity.badRequest().body("No relation found between user and device");
-        }
     }
 }

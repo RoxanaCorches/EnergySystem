@@ -11,8 +11,8 @@ COPY ./src/ /device-service/src
 WORKDIR /device-service
 RUN mvn clean install -DskipTests
 
-FROM openjdk:23-jdk
+FROM eclipse-temurin:21-jdk
 WORKDIR /device-service
-COPY --from=build /device-service/target/device-service-0.0.1-SNAPSHOT.jar /device-service/device-service.jar
+COPY --from=build /device-service/target/*.jar device-service.jar
 EXPOSE 8081
 CMD ["java", "-jar", "device-service.jar"]

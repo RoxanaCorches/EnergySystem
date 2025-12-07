@@ -1,6 +1,5 @@
-const API_BASE = "http://localhost"; // dacă folosești gateway
+const API_BASE = "http://localhost"; 
 
-// 🔹 LOGIN
 export async function login(username, password) {
   try {
     const response = await fetch(`${API_BASE}/auth/login`, {
@@ -22,21 +21,20 @@ export async function login(username, password) {
     const token = data.token;
     const user = data.authUserDTO;
     const role = data.authUserDTO.role;
+    const idUser = data.authUserDTO.id;
 
-    // Salvăm tokenul și rolul local
     localStorage.setItem("token", token);
     localStorage.setItem("role", role);
     localStorage.setItem("user", JSON.stringify(user));
+    localStorage.setItem("idUser", idUser);
 
-    return { token, role, user };
+    return { token, role, user, idUser };
   } catch (error) {
     console.error("Login error:", error);
     throw error;
   }
 }
 
-
-// 🔹 REGISTER
 export async function register(name, username, password, email, address, age) {
   try {
     const response = await fetch(`${API_BASE}/auth/register`, {
@@ -59,7 +57,6 @@ export async function register(name, username, password, email, address, age) {
     const user = data.authUserDTO;
     const role = data.authUserDTO.role;
 
-    // Salvăm tokenul și rolul local
     localStorage.setItem("token", token);
     localStorage.setItem("role", role);
     localStorage.setItem("user", JSON.stringify(user));
@@ -72,37 +69,9 @@ export async function register(name, username, password, email, address, age) {
 }
 
 
-// 🔹 LOGOUT
 export function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("role");
   localStorage.removeItem("user");
 }
 
-/*
-// 🔹 UTILITARE
-export function getToken() {
-  return localStorage.getItem("token");
-}
-
-export function getRole() {
-  return localStorage.getItem("role");
-}
-
-export function getUser() {
-  const data = localStorage.getItem("user");
-  return data ? JSON.parse(data) : null;
-}
-
-export function isAuthenticated() {
-  return !!getToken();
-}
-
-export function isAdmin() {
-  return getRole() === "ADMIN";
-}
-
-export function isClient() {
-  return getRole() === "CLIENT";
-}
-*/

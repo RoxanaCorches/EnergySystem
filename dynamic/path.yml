@@ -1,29 +1,27 @@
 http:
   routers:
-    # === FRONTEND (React) ===
     frontend:
-      rule: "Host(`localhost`) && PathPrefix(`/`)" # toate cererile fără prefix merg la frontend
+      rule: "Host(`localhost`) && PathPrefix(`/`)"
       entryPoints:
         - web
       service: frontend-service
 
-    # === AUTH SERVICE ===
     auth:
-      rule: "Host(`localhost`) && PathPrefix(`/auth`)"
+      rule: "Host(`localhost`) && (PathPrefix(`/auth`) || PathPrefix(`/sync`))"
       entryPoints:
         - web
       middlewares:
         - strip-auth-prefix
       service: auth-service
 
-    # === USER SERVICE ===
     user:
       rule: "Host(`localhost`) && PathPrefix(`/users`)"
       entryPoints:
         - web
+      middlewares:
+        - strip-user-prefix
       service: user-service
 
-    # === DEVICE SERVICE ===
     device:
       rule: "Host(`localhost`) && (PathPrefix(`/devices`) || PathPrefix(`/sync`))"
       entryPoints:
@@ -31,6 +29,48 @@ http:
       middlewares:
         - strip-device-prefix
       service: device-service
+
+    monitoring:
+      rule: "Host(`localhost`) && PathPrefix(`/monitoring`)"
+      entryPoints:
+        - web
+      middlewares:
+        - strip-monitoring-prefix
+      service: monitoring-service
+
+    websocket:
+      rule: "Host(`localhost`) && PathPrefix(`/websocket`)"
+      entryPoints:
+        - web
+      middlewares:
+        - strip-websocket-prefix
+      service: websocket-service
+
+
+    chat:
+      rule: "Host(`localhost`) && PathPrefix(`/chat`)"
+      entryPoints:
+        - web
+      middlewares:
+        - strip-chat-prefix
+      service: chat-service
+
+
+    balancing:
+      rule: "Host(`localhost`) && PathPrefix(`/balancing`)"
+      entryPoints:
+        - web
+      middlewares:
+        - strip-balancing-prefix
+      service: balancing-service
+
+    rabbitmq:
+      rule: "Host(`localhost`) && PathPrefix(`/rabbit`)"
+      entryPoints:
+        - web
+      middlewares:
+        - strip-rabbit-prefix
+      service: rabbitmq-service
 
   middlewares:
     strip-auth-prefix:
@@ -48,6 +88,31 @@ http:
         prefixes:
           - "/devices"
           - "/sync"
+
+    strip-monitoring-prefix:
+      stripPrefix:
+        prefixes:
+          - "/monitoring"
+
+    strip-websocket-prefix:
+      stripPrefix:
+        prefixes:
+          - "/websocket"
+
+    strip-chat-prefix:
+      stripPrefix:
+        prefixes:
+          - "/chat"
+
+    strip-balancing-prefix:
+      stripPrefix:
+        prefixes:
+          - "/balancing"
+
+    strip-rabbit-prefix:
+      stripPrefix:
+        prefixes:
+          - "/rabbit"
 
   services:
     frontend-service:
@@ -69,3 +134,30 @@ http:
       loadBalancer:
         servers:
           - url: "http://device-service:8081"
+
+    monitoring-service:
+      loadBalancer:
+        servers:
+          - url: "http://monitoring-service:8084"
+
+    websocket-service:
+      loadBalancer:
+        servers:
+          - url: "http://websocket-service:8086"
+
+    chat-service:
+      loadBalancer:
+        servers:
+          - url: "http://chat-service:8087"
+
+    balancing-service:
+      loadBalancer:
+        servers:
+          - url: "http://balancing-service:8088"
+
+
+
+    rabbitmq-service:
+      loadBalancer:
+        servers:
+          - url: "http://rabbitmq:15672"

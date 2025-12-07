@@ -1,5 +1,6 @@
 package com.example.deviceservice.controllers;
 
+import com.example.deviceservice.dtos.UserDTO;
 import com.example.deviceservice.entities.UserD;
 import com.example.deviceservice.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,14 +27,14 @@ public class SyncUserController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> createUser(@RequestBody UserD user) {
+    public ResponseEntity<Void> createUser(@RequestBody UserDTO user) {
         userService.syncCreate(user);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> updateUser(@PathVariable UUID id, @RequestBody UserD user) {
-        userService.syncUpdate(id, user);
+    public ResponseEntity<Void> updateUser(@PathVariable UUID id, @RequestBody UserDTO user) {
+        userService.syncUpdate( user);
         return ResponseEntity.ok().build();
     }
 

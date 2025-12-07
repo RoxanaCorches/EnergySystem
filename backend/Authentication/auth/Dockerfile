@@ -11,7 +11,7 @@ COPY ./src/ /auth/src
 WORKDIR /auth
 RUN mvn clean install -DskipTests
 
-FROM openjdk:25-jdk
+FROM eclipse-temurin:21-jdk
 WORKDIR /auth
 COPY --from=build /auth/target/auth-0.0.1-SNAPSHOT.jar /auth/auth.jar
 EXPOSE 8082

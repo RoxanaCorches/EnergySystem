@@ -1,14 +1,14 @@
 package com.example.auth.dtos;
 
-public class RegisterRequest {
+import java.io.Serializable;
 
+public class RegisterRequest {
     private String name;
     private String username;
     private String password;
     private String email;
     private String address;
     private Integer age;
-
 
     public RegisterRequest() {}
 

@@ -2,7 +2,6 @@ package com.example.deviceservice.controllers;
 
 import com.example.deviceservice.dtos.DeviceDTO;
 import com.example.deviceservice.dtos.DeviceDetailsDTO;
-import com.example.deviceservice.dtos.DeviceUpdateDTO;
 import com.example.deviceservice.services.DeviceService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -35,7 +34,7 @@ public class DeviceController {
     @PostMapping
     public ResponseEntity<DeviceDetailsDTO> create(@Valid @RequestBody DeviceDetailsDTO device) {
         UUID id = deviceService.insert(device);
-        DeviceDetailsDTO createdDevice = deviceService.findDeviceById(id); // obținem obiectul complet
+        DeviceDetailsDTO createdDevice = deviceService.findDeviceById(id);
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
@@ -44,14 +43,14 @@ public class DeviceController {
         return ResponseEntity.created(location).body(createdDevice);
     }
 
-
     @GetMapping("/{id}")
     public ResponseEntity<DeviceDetailsDTO> getDevice(@PathVariable UUID id) {
         return ResponseEntity.ok(deviceService.findDeviceById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<String> updateDevice(@PathVariable UUID id, @Valid @RequestBody DeviceDetailsDTO deviceUpdateDTO) {
+    public ResponseEntity<String> updateDevice(@PathVariable UUID id,
+            @Valid @RequestBody DeviceDetailsDTO deviceUpdateDTO) {
         deviceUpdateDTO.setId(id);
         UUID updatedId = deviceService.update(deviceUpdateDTO);
         return ResponseEntity.ok("Device with id " + updatedId + " was successfully updated.");
@@ -70,5 +69,4 @@ public class DeviceController {
                     .body("A apărut o eroare la ștergerea device-ului.");
         }
     }
-
 }

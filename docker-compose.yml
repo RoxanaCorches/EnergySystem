@@ -1,4 +1,4 @@
-version: '3.9'
+version: "3.9"
 
 services:
 
@@ -11,7 +11,6 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.rule=Host(`localhost`)"
       - "traefik.http.services.frontend.loadbalancer.server.port=5173"
-
 
   auth-service:
     build: ./backend/Authentication/auth
@@ -26,13 +25,18 @@ services:
       DB_USER: postgres
       DB_PASSWORD: roxanna
       DB_DBNAME: credential_database
+
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+
     networks:
       - proxy-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.auth.rule=Host(`localhost`) && PathPrefix(`/auth`)"
+      - "traefik.http.routers.auth.rule=Host(`localhost`) && (PathPrefix(`/auth`) || PathPrefix(`/sync`))"
       - "traefik.http.services.auth.loadbalancer.server.port=8082"
-
 
   user-service:
     build: ./backend/UserManagement/user-service
@@ -44,13 +48,19 @@ services:
       device-service:
         condition: service_started
     environment:
-      DB_IP: postgres-user  
+      DB_IP: postgres-user
       DB_PORT: 5433
       DB_USER: postgres
       DB_PASSWORD: roxanna
       DB_DBNAME: user_database
 
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+
       DEVICE_SERVICE_URL: http://device-service:8081
+      AUTH_SERVICE_URL: http://auth-service:8082
 
     networks:
       - proxy-network
@@ -58,7 +68,6 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.user.rule=Host(`localhost`) && PathPrefix(`/users`)"
       - "traefik.http.services.user.loadbalancer.server.port=8083"
-
 
   device-service:
     build: ./backend/DeviceManagement/device-service
@@ -73,6 +82,12 @@ services:
       DB_USER: postgres
       DB_PASSWORD: roxanna
       DB_DBNAME: device_database
+
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+
     networks:
       - proxy-network
     labels:
@@ -81,6 +96,47 @@ services:
       - "traefik.http.services.device.loadbalancer.server.port=8081"
 
 
+
+
+
+
+  websocket-service:
+    build: ./backend/WebSocketMicroservice/websocket-service
+    container_name: websocket-service
+    restart: always
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+    networks:
+      - proxy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.websocket.rule=Host(`localhost`) && PathPrefix(`/websocket`)"
+      - "traefik.http.services.websocket.loadbalancer.server.port=8086"
+
+  chat-service:
+    build: ./backend/CustomerSupportMicroservice/chat-service
+    container_name: chat-service
+    restart: always
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+    networks:
+      - proxy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.chat.rule=Host(`localhost`) && PathPrefix(`/chat`)"
+      - "traefik.http.services.chat.loadbalancer.server.port=8087"
+
+
+
+# -------------------------------------------------------------
+# DATABASES
+# -------------------------------------------------------------
 
   postgres-auth:
     image: postgres:15
@@ -102,7 +158,6 @@ services:
       - postgres-auth-data:/var/lib/postgresql/data
     networks:
       - proxy-network
-
 
   postgres-user:
     image: postgres:15
@@ -146,23 +201,61 @@ services:
     networks:
       - proxy-network
 
-
-  traefik:
-    image: traefik:v3.0
-    container_name: traefik
+  postgres-monitoring:
+    image: postgres:15
+    container_name: postgres-monitoring
     restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: roxanna
+      POSTGRES_DB: monitoring_database
+    command: -p 5433
     ports:
-      - "80:80"
-      - "8080:8080"
+      - "5437:5433"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -p 5433"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     volumes:
-      - "/var/run/docker.sock:/var/run/docker.sock:ro"
-      - "./traefik.yml:/etc/traefik/traefik.yml:ro"
-      - "./dynamic:/etc/traefik/dynamic:ro"
-      - "./logs:/var/log/traefik"
+      - postgres-monitoring-data:/var/lib/postgresql/data
     networks:
       - proxy-network
 
 
+
+# -------------------------------------------------------------
+# RABBITMQ
+# -------------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - proxy-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.rabbit.rule=Host(`localhost`) && PathPrefix(`/rabbit`)"
+      - "traefik.http.services.rabbit.loadbalancer.server.port=15672"
+
+
+
+# -------------------------------------------------------------
+# NETWORKS & VOLUMES
+# -------------------------------------------------------------
 networks:
   proxy-network:
     name: proxy-network
@@ -172,3 +265,5 @@ volumes:
   postgres-auth-data:
   postgres-user-data:
   postgres-device-data:
+  postgres-monitoring-data:
+  rabbitmq_data:

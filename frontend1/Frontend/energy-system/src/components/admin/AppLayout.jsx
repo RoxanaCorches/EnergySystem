@@ -1,6 +1,5 @@
 import Header from "../Header.jsx";
 import Sidebar from "./Sidebar.jsx";
-import Container from "../Container.jsx";
 import {Outlet} from "react-router-dom";
 
 export default function AppLayout(){

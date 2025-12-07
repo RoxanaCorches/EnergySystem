@@ -1,66 +1,52 @@
 package com.example.monitoringservice.entities;
 
 import jakarta.persistence.*;
-import lombok.Data;
-
-import java.time.Instant;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.type.SqlTypes;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "hourly_consumption", uniqueConstraints = @UniqueConstraint(columnNames = {"device_id", "hour_start"}))
-@Data
 public class HourlyEnergyConsumption {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @UuidGenerator
+    @JdbcTypeCode(SqlTypes.UUID)
+    private UUID id;
 
     @Column(name = "device_id", nullable = false)
+    @JdbcTypeCode(SqlTypes.UUID)
     private UUID deviceId;
 
     @Column(name = "hour_start", nullable = false)
-    private Instant hourStart;
+    private LocalDateTime hourStart;
 
-    @Column(name = "total_kwh", nullable = false)
-    private double totalKwh;
+    @Column(name = "total", nullable = false)
+    private double total;
 
     public HourlyEnergyConsumption() {}
 
-    public HourlyEnergyConsumption(Long id, UUID deviceId, Instant hourStart, double totalKwh) {
+    public HourlyEnergyConsumption(UUID id, UUID deviceId, LocalDateTime hourStart, double total) {
         this.id = id;
         this.deviceId = deviceId;
         this.hourStart = hourStart;
-        this.totalKwh = totalKwh;
+        this.total = total;
     }
 
-    public Long getId() {
-        return id;
-    }
+    public UUID getId() { return id; }
 
-    public UUID getDeviceId() {
-        return deviceId;
-    }
+    public UUID getDeviceId() { return deviceId; }
 
-    public Instant getHourStart() {
-        return hourStart;
-    }
+    public LocalDateTime getHourStart() { return hourStart; }
 
-    public double getTotalKwh() {
-        return totalKwh;
-    }
+    public double getTotalKwh() { return total; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public void setId(UUID id) { this.id = id; }
 
-    public void setDeviceId(UUID deviceId) {
-        this.deviceId = deviceId;
-    }
+    public void setDeviceId(UUID deviceId) { this.deviceId = deviceId; }
 
-    public void setHourStart(Instant hourStart) {
-        this.hourStart = hourStart;
-    }
+    public void setHourStart(LocalDateTime hourStart) { this.hourStart = hourStart; }
 
-    public void setTotalKwh(double totalKwh) {
-        this.totalKwh = totalKwh;
-    }
+    public void setTotalKwh(double totalKwh) { this.total = totalKwh; }
 }

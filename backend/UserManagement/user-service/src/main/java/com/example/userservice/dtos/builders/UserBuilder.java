@@ -4,10 +4,7 @@ import com.example.userservice.dtos.UserDTO;
 import com.example.userservice.dtos.UserDetailsDTO;
 import com.example.userservice.dtos.UserGetDTO;
 import com.example.userservice.dtos.UserUpdateDTO;
-import com.example.userservice.entities.Role;
 import com.example.userservice.entities.User;
-
-import java.util.UUID;
 
 public class UserBuilder {
 
@@ -31,13 +28,17 @@ public class UserBuilder {
     }
 
     public static User toEntity(UserDetailsDTO userDetailsDTO) {
-        return new User(userDetailsDTO.getName(),
+        User user = new User(
+                userDetailsDTO.getName(),
                 userDetailsDTO.getUsername(),
                 userDetailsDTO.getPassword(),
                 userDetailsDTO.getAddress(),
                 userDetailsDTO.getEmail(),
                 userDetailsDTO.getAge(),
-                userDetailsDTO.getRole());
+                userDetailsDTO.getRole()
+        );
+        user.setId(userDetailsDTO.getId()); //id venit din auth
+        return user;
     }
 
 }

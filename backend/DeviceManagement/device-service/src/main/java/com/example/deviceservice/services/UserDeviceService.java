@@ -33,7 +33,6 @@ public class UserDeviceService {
         if (user.isEmpty()) {
             throw new IllegalArgumentException("User with id " + userId + " not found");
         }
-
         List<UserDevice> userDevices = userDeviceRepository.findAllByUser_Id(userId);
 
         return userDevices.stream()
@@ -49,10 +48,9 @@ public class UserDeviceService {
                 .toList();
     }
 
-        public String assignDeviceToUser(UUID userId, UUID deviceId) {
+    public String assignDeviceToUser(UUID userId, UUID deviceId) {
             Optional<UserD> user = userRepository.findById(userId);
             Optional<Device> device = deviceRepository.findById(deviceId);
-
             if (user.isEmpty()) {
                 return "User with id " + userId + " not found";
             }
@@ -67,22 +65,12 @@ public class UserDeviceService {
                 return "This device is already assigned to this user";
             }
 
-            UserDevice link = new UserDevice();
-            link.setUser(user.get());
-            link.setDevice(device.get());
-            userDeviceRepository.save(link);
+            UserDevice assign = new UserDevice();
+            assign.setUser(user.get());
+            assign.setDevice(device.get());
+            userDeviceRepository.save(assign);
 
             return "Device " + deviceId + " assigned to user " + userId;
-        }
-
-        public boolean unassignDeviceFromUser(UUID userId, UUID deviceId) {
-            Optional<UserDevice> relation =
-                    userDeviceRepository.findByUser_IdAndDevice_Id(userId, deviceId);
-            if (relation.isPresent()) {
-                userDeviceRepository.delete(relation.get());
-                return true;
-            }
-            return false;
         }
 
     @Transactional(readOnly = true)

@@ -1,6 +1,5 @@
 package com.example.userservice.controllers;
 
-import com.example.userservice.dtos.UserDTO;
 import com.example.userservice.dtos.UserDetailsDTO;
 import com.example.userservice.dtos.UserGetDTO;
 import com.example.userservice.dtos.UserUpdateDTO;
@@ -14,7 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -53,19 +54,13 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<String> updateUser(@PathVariable UUID id, @Valid @RequestBody UserUpdateDTO userUpdateDTO) {
+    public ResponseEntity<Map<String, String>> updateUser(@PathVariable UUID id, @Valid @RequestBody UserUpdateDTO userUpdateDTO) {
         userUpdateDTO.setId(id);
         UUID updatedId = userService.update(userUpdateDTO);
-        return ResponseEntity.ok("User with id " + updatedId + " was successfully updated.");
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "User with id " + updatedId + " was successfully updated.");
+        return ResponseEntity.ok(response);
     }
-/*
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable UUID id) {
-        userService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
- */
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteUser(@PathVariable UUID id) {
@@ -83,5 +78,4 @@ public class UserController {
                     .body("A apărut o eroare neașteptată la ștergerea user-ului.");
         }
     }
-
 }

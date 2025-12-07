@@ -1,8 +1,6 @@
 package com.example.deviceservice.dtos.builders;
-
 import com.example.deviceservice.dtos.DeviceDTO;
 import com.example.deviceservice.dtos.DeviceDetailsDTO;
-import com.example.deviceservice.dtos.DeviceUpdateDTO;
 import com.example.deviceservice.entities.Device;
 
 public class DeviceBuilder {
@@ -23,14 +21,6 @@ public class DeviceBuilder {
 
         );
     }
-    public static DeviceUpdateDTO toDeviceUpdateDTO(Device device) {
-        return new DeviceUpdateDTO(
-                device.getId(),
-                device.getName(),
-                device.getMaxConsumption()
-        );
-    }
-
 
     public static Device toEntity(DeviceDetailsDTO deviceDetailsDTO) {
         return new Device(deviceDetailsDTO.getName(),

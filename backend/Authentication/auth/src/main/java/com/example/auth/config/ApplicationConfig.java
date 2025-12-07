@@ -1,6 +1,8 @@
 package com.example.auth.config;
 
+import com.example.auth.entities.Auth;
 import com.example.auth.repositories.AuthRepository;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -44,4 +46,21 @@ public class ApplicationConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
+    // 🔹 Metodă pentru verificarea parolei
+    public void checkPassword() {
+        String rawPassword = "admin123";
+        String dbHashedPassword = "$2a$12$FCmeCx9PuS67ZXYZbzjPfeL1gBGpjSWZT8odko00I.iTpfZIPL9f6";
+
+        PasswordEncoder encoder = passwordEncoder();
+
+        boolean matches = encoder.matches(rawPassword, dbHashedPassword);
+        System.out.println("Parola introdusă corespunde hash-ului din DB? " + matches);
+
+        String newEncodedPassword = encoder.encode(rawPassword);
+        System.out.println("Hash nou generat pentru 'admin123': " + newEncodedPassword);
+    }
+
+
+
 }

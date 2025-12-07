@@ -5,11 +5,43 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "baseUrl", "value": "http://localhost:8082" },
     { "key": "resource", "value": "people" },
-    { "key": "personId", "value": "" }
+    { "key": "personId", "value": "" },
+    { "key": "authToken", "value": "" }
   ],
   "item": [
+    {
+      "name": "POST – Login (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"CorchesSergiu\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login successful', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "if (response && response.token) {",
+              "  pm.collectionVariables.set('authToken', response.token);",
+              "  console.log('Token saved:', response.token);",
+              "}",
+              "pm.test('Response has token', () => pm.expect(response.token).to.exist);",
+              "pm.test('Response has user data', () => pm.expect(response.authUserDTO).to.exist);"
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "GET – List people (200)",
       "request": {

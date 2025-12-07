@@ -1,14 +1,16 @@
-import { NavLink } from "react-router-dom";
+import {Link, NavLink} from "react-router-dom";
 import { FaHome } from "react-icons/fa";
 import { IoMdLogOut } from "react-icons/io";
+import { IoBarChartSharp } from "react-icons/io5";
+import { BsChatDots } from "react-icons/bs";
 
 
 export default function SidebarClient() {
     const linkClass = ({ isActive }) =>
         `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
             isActive
-                ? "bg-gray-600 text-white shadow-md" // activ: negru complet, text alb
-                : "text-gray-600 hover:bg-gray-200 hover:text-black" // inactiv: gri închis, hover gri deschis
+                ? "bg-gray-600 text-white shadow-md" 
+                : "text-gray-600 hover:bg-gray-200 hover:text-black" 
         }`;
 
     return (
@@ -31,6 +33,27 @@ export default function SidebarClient() {
                     <NavLink to="/myDevices" className={linkClass}>
                         <FaHome className=" text-gray-400 text-2xl" />
                         <span className="text-gray-500">My Device</span>
+                    </NavLink>
+                </li>
+
+                <li>
+                    <NavLink to="/historicalEnergyConsumption" className={linkClass}>
+                        <IoBarChartSharp className=" text-gray-400 text-2xl" />
+                        <span className="text-gray-500">Historical Energy Consumption</span>
+                    </NavLink>
+                </li>
+
+                <li>
+                    <NavLink to="/chatBot" className={linkClass}>
+                        <BsChatDots className=" text-gray-400 text-2xl" />
+                        <span className="text-gray-500">Chat Bot</span>
+                    </NavLink>
+                </li>
+
+                 <li>
+                    <NavLink to="/chatAdmin" className={linkClass}>
+                        <BsChatDots className=" text-gray-400 text-2xl" />
+                        <span className="text-gray-500">Chat Admin</span>
                     </NavLink>
                 </li>
 

@@ -1,4 +1,5 @@
-package com.example.userservice.handlers;
+
+/*package com.example.userservice.handlers;
 
 import com.example.userservice.handlers.exceptions.model.CustomException;
 import com.example.userservice.handlers.exceptions.model.ExceptionHandlerResponseDTO;
@@ -215,3 +216,4 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(ex, body, new HttpHeaders(), status, request);
     }
 }
+*/

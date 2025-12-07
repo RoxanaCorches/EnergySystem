@@ -1,0 +1,167 @@
+openapi: 3.0.3
+info:
+  title: User Service API
+  description: API pentru gestionarea utilizatorilor
+  version: 1.0.0
+servers:
+  - url: http://localhost
+
+paths:
+  /users:
+    get:
+      summary: "Returnează lista tuturor utilizatorilor"
+      responses:
+        '200':
+          description: "Lista utilizatorilor"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserGetDTO'
+
+    post:
+      summary: "Creează un utilizator nou"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDetailsDTO'
+      responses:
+        '201':
+          description: "Utilizator creat cu succes"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetailsDTO'
+
+  /users/{id}:
+    get:
+      summary: "Returnează un utilizator după ID"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: "ID-ul utilizatorului"
+      responses:
+        '200':
+          description: "Utilizator găsit"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetailsDTO'
+        '404':
+          description: "Utilizatorul nu a fost găsit"
+
+    put:
+      summary: "Actualizează un utilizator existent"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateDTO'
+      responses:
+        '200':
+          description: "Utilizator actualizat cu succes"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "User updated successfully"
+        '400':
+          description: "Date invalide pentru actualizare"
+        '404':
+          description: "Utilizatorul nu a fost găsit"
+
+    delete:
+      summary: "Șterge un utilizator după ID"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Utilizator șters cu succes"
+          content:
+            application/json:
+              schema:
+                type: string
+        '404':
+          description: "Utilizatorul nu a fost găsit"
+        '500':
+          description: "Eroare internă a serverului"
+
+components:
+  schemas:
+    UserGetDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        role:
+          type: string
+          enum: [ ADMIN, CLIENT ]
+        age:
+          type: integer
+      required: [ id, name, username, email, role, age ]
+
+    UserDetailsDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        role:
+          type: string
+          enum: [ ADMIN, USER, CLIENT, GUEST ]
+        age:
+          type: integer
+      required: [ name, username, password, email, role, age ]
+
+    UserUpdateDTO:
+      type: object
+      properties:
+        name:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+      required: [ name, username, password ]

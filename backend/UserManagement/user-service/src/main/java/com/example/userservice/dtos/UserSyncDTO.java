@@ -1,8 +1,9 @@
 package com.example.userservice.dtos;
 
+import java.io.Serializable;
 import java.util.UUID;
 
-public class UserSyncDTO {
+public class UserSyncDTO implements Serializable {
     private UUID id;
     private String name;
 

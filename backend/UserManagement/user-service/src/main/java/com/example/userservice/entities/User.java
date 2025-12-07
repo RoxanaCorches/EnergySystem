@@ -2,7 +2,6 @@ package com.example.userservice.entities;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.type.SqlTypes;
 
 import java.io.Serializable;
@@ -14,8 +13,6 @@ public class User implements Serializable{
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue
-    @UuidGenerator
     @JdbcTypeCode(SqlTypes.UUID)
     private UUID id;
 
@@ -115,22 +112,9 @@ public class User implements Serializable{
         this.username = username;
     }
 
-
-    /*
-    public void setPassword(String password) {
-        if (password == null) {
-            this.password = null;
-        } else {
-            BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-            this.password = encoder.encode(password);
-        }
-    }
-
-     */
     public void setPassword(String password) {
         this.password = password;
     }
-
 
     public void setAddress(String address) {
         this.address = address;

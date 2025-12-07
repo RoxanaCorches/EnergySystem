@@ -14,9 +14,11 @@ import java.util.UUID;
 @RequestMapping("/sync/auth")
 public class SyncAuthController {
     private final UserService userService;
+
     public SyncAuthController(UserService userService) {
         this.userService = userService;
     }
+
     @PostMapping
     public ResponseEntity<UUID> createUserFromAuth(@RequestBody UserDetailsDTO userDetailsDTO) {
         UUID userId = userService.insert(userDetailsDTO);

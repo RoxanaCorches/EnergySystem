@@ -13,7 +13,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "devices")
-public class Device implements Serializable{
+public class Device implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -25,8 +25,8 @@ public class Device implements Serializable{
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "maxConsumption", nullable = false)
-    private String maxConsumption;
+    @Column(name = "max_consumption", nullable = false, columnDefinition = "DOUBLE PRECISION")
+    private Double maxConsumption;
 
     @Column(name = "description", nullable = false)
     private String description;
@@ -35,12 +35,10 @@ public class Device implements Serializable{
     @JsonIgnore
     private Set<UserDevice> userDevices;
 
-    //ADAUG UN FIELD de user
+    public Device() {
+    }
 
-
-    public Device() {}
-
-    public Device(UUID id, String name, String maxConsumption, String description) {
+    public Device(UUID id, String name, Double maxConsumption, String description) {
         this.id = id;
         this.name = name;
         this.maxConsumption = maxConsumption;
@@ -49,7 +47,7 @@ public class Device implements Serializable{
 
     }
 
-    public Device(String name, String maxConsumption, String description) {
+    public Device(String name, Double maxConsumption, String description) {
         this.name = name;
         this.maxConsumption = maxConsumption;
         this.description = description;
@@ -63,7 +61,7 @@ public class Device implements Serializable{
         return name;
     }
 
-    public String getMaxConsumption() {
+    public Double getMaxConsumption() {
         return maxConsumption;
     }
 
@@ -83,7 +81,7 @@ public class Device implements Serializable{
         this.name = name;
     }
 
-    public void setMaxConsumption(String maxConsumption) {
+    public void setMaxConsumption(Double maxConsumption) {
         this.maxConsumption = maxConsumption;
     }
 

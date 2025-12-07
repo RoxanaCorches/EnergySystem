@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
-import java.util.Objects;
 import java.util.UUID;
 
 @Getter
@@ -15,21 +14,28 @@ public class DeviceDetailsDTO {
     @NotBlank(message = "description is required")
     private String description;
     @NotNull(message = "maxConsumption is required")
-    private String maxConsumption;
+    private Double maxConsumption;
 
     public DeviceDetailsDTO() {}
 
-    public DeviceDetailsDTO(String name, String description, String maxConsumption, UUID userId) {
+    public DeviceDetailsDTO(String name, String description, Double maxConsumption, UUID userId) {
         this.name = name;
         this.description = description;
         this.maxConsumption = maxConsumption;
     }
 
-    public DeviceDetailsDTO(UUID id, String name, String description, String maxConsumption) {
+    public DeviceDetailsDTO(UUID id, String name, String description, Double maxConsumption) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.maxConsumption = maxConsumption;
+    }
+
+    public DeviceDetailsDTO(UUID id, String name, Double maxConsumption, String description) {
+        this.id = id;
+        this.name = name;
+        this.maxConsumption = maxConsumption;
+        this.description = description;
     }
 
 
@@ -45,7 +51,7 @@ public class DeviceDetailsDTO {
         return description;
     }
 
-    public String getMaxConsumption() {
+    public Double getMaxConsumption() {
         return maxConsumption;
     }
 
@@ -61,22 +67,7 @@ public class DeviceDetailsDTO {
         this.description = description;
     }
 
-    public void setMaxConsumption(String maxConsumption) {
+    public void setMaxConsumption(Double maxConsumption) {
         this.maxConsumption = maxConsumption;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        DeviceDetailsDTO that = (DeviceDetailsDTO) o;
-        return maxConsumption == that.maxConsumption &&
-                Objects.equals(name, that.name) &&
-                Objects.equals(description, that.description);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(name, description, maxConsumption);
     }
 }

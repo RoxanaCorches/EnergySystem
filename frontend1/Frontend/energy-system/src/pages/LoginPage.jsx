@@ -17,13 +17,12 @@ export default function LoginPage() {
 
     try {
       const data = await login(username, password);
+      console.log(data.username);
       console.log("Login success:", data);
       
-      // Salvez token-ul și rolul în localStorage
       localStorage.setItem("token", data.token);
       localStorage.setItem("role", data.role);
 
-      // Redirecționez în funcție de rol
       if (data.role === "ADMIN") {
        navigate("/admin");
       } else if (data.role === "CLIENT") {
@@ -39,17 +38,6 @@ export default function LoginPage() {
     }
   };
 
-  /*
-  const handleRegisterClick = () => {
-    // Verific dacă utilizatorul este admin
-    const role = localStorage.getItem("role");
-    if (role === "ADMIN") {
-      window.location.href = "/register";
-    } else {
-      setError("Doar administratorii pot accesa pagina de înregistrare");
-    }
-  };
-*/
   return (
     <div className="w-screen h-screen flex">
       {/* Left Container */}
@@ -74,7 +62,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Container - Login Form */}
+   
       <div className="w-full lg:w-1/2 h-full bg-white flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">

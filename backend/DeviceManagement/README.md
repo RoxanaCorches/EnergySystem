@@ -1,140 +1,391 @@
-# Demo — Spring Boot API
+# Device Management Microservice
 
-A simple Spring Boot REST API (people service) with PostgreSQL db associated. Includes a ready-to-use Postman collection for quick testing.
+Un microserviciu Spring Boot pentru gestionarea dispozitivelor în sistemul de energie. Acest serviciu oferă API-uri REST pentru operațiuni CRUD pe dispozitive, asignarea dispozitivelor către utilizatori și sincronizarea cu serviciul de utilizatori prin RabbitMQ.
 
-## Contents
 
-## Project structure
+
+## Structura Proiectului
+
 ```
-demo/
-├── .mvn
-│   └── wrapper
-│       └── maven-wrapper.properties
-├── src
-│   ├── main
-│   │   ├── java
-│   │   │   └── com
-│   │   │       └── example
-│   │   │           └── demo
-│   │   │               ├── controllers
-│   │   │               │   └── PersonController.java
-│   │   │               ├── dtos
-│   │   │               │   ├── builders
-│   │   │               │   │   └── PersonBuilder.java
-│   │   │               │   ├── validators
-│   │   │               │   │   ├── annotation
-│   │   │               │   │   │   └── AgeLimit.java
-│   │   │               │   │   └── AgeValidator.java
-│   │   │               │   ├── PersonDetailsDTO.java
-│   │   │               │   └── PersonDTO.java
-│   │   │               ├── entities
-│   │   │               │   └── Person.java
-│   │   │               ├── handlers
-│   │   │               │   ├── exceptions
-│   │   │               │   │   └── model
-│   │   │               │   │       ├── CustomException.java
-│   │   │               │   │       ├── ExceptionHandlerResponseDTO.java
-│   │   │               │   │       └── ResourceNotFoundException.java
-│   │   │               │   └── RestExceptionHandler.java
-│   │   │               ├── repositories
-│   │   │               │   └── PersonRepository.java
-│   │   │               ├── services
-│   │   │               │   └── PersonService.java
-│   │   │               └── DemoApplication.java
-│   │   └── resources
-│   │       ├── static
-│   │       ├── templates
-│   │       └── application.properties
-│   └── test
-│       └── java
-│           └── com
-│               └── example
-│                   └── demo
-│                       └── DemoApplicationTests.java
-├── .gitattributes
-├── .gitignore
-├── HELP.md
-├── mvnw
-├── mvnw.cmd
-├── pom.xml
-└── postman_collection.json
+DeviceManagement/
+├── device-service/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/example/deviceservice/
+│   │   │   │   ├── config/
+│   │   │   │   │   └── RabbitMQConfig.java         
+│   │   │   │   │   ├── AssignController.java        
+│   │   │   │   │   ├── DeviceController.java        
+│   │   │   │   │   └── SyncUserController.java      
+│   │   │   │   ├── dtos/
+│   │   │   │   │   ├── DeviceDTO.java
+│   │   │   │   │   ├── DeviceDetailsDTO.java
+│   │   │   │   │   ├── UserDTO.java
+│   │   │   │   │   └── ViewUsersDevicesDTO.java
+│   │   │   │   ├── entities/
+│   │   │   │   │   ├── Device.java
+│   │   │   │   │   ├── UserD.java
+│   │   │   │   │   └── UserDevice.java
+│   │   │   │   ├── handlers/
+│   │   │   │   │   └── RestExceptionHandler.java    
+│   │   │   │   ├── repositories/
+│   │   │   │   │   ├── DeviceRepository.java
+│   │   │   │   │   ├── UserDeviceRepository.java
+│   │   │   │   │   └── UserRepository.java
+│   │   │   │   ├── services/
+│   │   │   │   │   ├── DeviceService.java
+│   │   │   │   │   ├── UserDeviceService.java
+│   │   │   │   │   └── UserService.java
+│   │   │   │   └── DeviceApplication.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   ├── Dockerfile
+│   ├── pom.xml
+│   ├── device-api.yaml                              
+│   └── postman_collection.json                     
+└── README.md
 ```
 
-- `src/main/...` — SpringBoot source
-- `src/main/resources/application.properties` — app configuration
-- `postman_collection.json` — Postman collection to import
-- `pom.xml` — Maven project wht Spring Boot 4.0.0-SNAPSHOT and Java 25
+## Funcționalități
 
-## Prerequisites
-- **Java JDK 25**
-- **PostgreSQL** server accessible from the app (can be changed to any other db from application.properties)
-- **Postman** account to import & run the test collection
+- **Operațiuni CRUD pe Dispozitive** - Creare, citire, actualizare și ștergere dispozitive
+- **Asignare Dispozitive** - Asignare și deasignare dispozitive către/de la utilizatori
+- **Sincronizare Utilizatori** - Sincronizare cu serviciul de utilizatori prin RabbitMQ
+- **Relații Dispozitiv-Utilizator** - Vizualizare dispozitive asignate utilizatorilor
+- **API RESTful** - Endpoint-uri REST standard cu coduri de status HTTP corespunzătoare
+- **Gestionare Excepții** - Gestionare centralizată a excepțiilor cu răspunsuri personalizate
+- **Integrare Bază de Date** - PostgreSQL cu JPA/Hibernate
+- **Message Queue** - Integrare RabbitMQ pentru comunicare asincronă între microservicii
 
-## Database (PostgreSQL) — ( !!! Create it first !!!)
-The app expects a PostgreSQL database to already exist. Default connection values:
-```
-DB_IP=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=root
-DB_DBNAME=example-db
-```
+## Cerințe
 
-> Note: Hibernate is set to `spring.jpa.hibernate.ddl-auto=update`, so tables will be created/updated automatically on first run
+- **Java JDK 21**
+- **Maven 3.9+** (Maven wrapper inclus în proiect)
+- **PostgreSQL** server (accesibil din aplicație)
+- **RabbitMQ** server (pentru sincronizare utilizatori)
+- **Docker** (opțional, pentru deployment containerizat)
+- **Postman** (opțional, pentru testare API)
 
-## Configuration
-All important settings are in `src/main/resources/application.properties`. You can override them via environment variables:
+## Configurare
 
-| Purpose | Property | Env var | Default |
-|---|---|---|---|
-| DB host | `database.ip` | `DB_IP` | `localhost` |
-| DB port | `database.port` | `DB_PORT` | `5432` |
-| DB user | `database.user` | `DB_USER` | `postgres` |
-| DB password | `database.password` | `DB_PASSWORD` | `root` |
-| DB name | `database.name` | `DB_DBNAME` | `example-db` |
-| HTTP port | `server.port` | `PORT` | `8080` |
+Toate setările importante se află în `device-service/src/main/resources/application.properties`. Acestea pot fi suprascrise prin variabile de mediu:
 
-Effective JDBC URL:
+### Baza de Date (PostgreSQL)
+
+| Proprietate         | Variabilă Mediu | Valoare Implicită |
+| ------------------- | --------------- | ----------------- |
+| `database.ip`       | `DB_IP`         | `postgres-device` |
+| `database.port`     | `DB_PORT`       | `5433`            |
+| `database.user`     | `DB_USER`       | `postgres`        |
+| `database.password` | `DB_PASSWORD`   | `roxanna`         |
+| `database.name`     | `DB_DBNAME`     | `device_database` |
+
+URL JDBC efectiv:
+
 ```
 jdbc:postgresql://${DB_IP}:${DB_PORT}/${DB_DBNAME}
 ```
 
-## How to run (local)
-From the project root (`demo/`), run with the Maven Wrapper:
+> **Notă:** Hibernate este setat la `spring.jpa.hibernate.ddl-auto=update`, deci tabelele vor fi create/actualizate automat la prima rulare.
 
-```bash
-# 1) export env vars if you need non-defaults
-export DB_IP=localhost
-export DB_PORT=5432
-export DB_USER=postgres
-export DB_PASSWORD=root
-export DB_DBNAME=example-db
-export PORT=8080
+### RabbitMQ
 
-# 2) start the app
-./mvnw spring-boot:run
+| Proprietate                | Variabilă Mediu | Valoare Implicită |
+| -------------------------- | --------------- | ----------------- |
+| `spring.rabbitmq.host`     | `RABBITMQ_HOST` | `rabbitmq`        |
+| `spring.rabbitmq.port`     | `RABBITMQ_PORT` | `5672`            |
+| `spring.rabbitmq.username` | `RABBITMQ_USER` | `admin`           |
+| `spring.rabbitmq.password` | `RABBITMQ_PASS` | `admin`           |
+
+### Server
+
+| Proprietate   | Variabilă Mediu | Valoare Implicită |
+| ------------- | --------------- | ----------------- |
+| `server.port` | `PORT`          | `8081`            |
+
+## Rulare
+
+### Rulare Locală
+
+Din directorul `device-service/`, rulați cu Maven Wrapper:
+
+**Windows (PowerShell):**
+
+```powershell
+# 1) Setare variabile de mediu (dacă este necesar)
+$env:DB_IP="localhost"
+$env:DB_PORT="5433"
+$env:DB_USER="postgres"
+$env:DB_PASSWORD="roxanna"
+$env:DB_DBNAME="device_database"
+$env:RABBITMQ_HOST="localhost"
+$env:RABBITMQ_PORT="5672"
+$env:RABBITMQ_USER="admin"
+$env:RABBITMQ_PASS="admin"
+$env:PORT="8081"
+
+# 2) Pornire aplicație
+.\mvnw.cmd spring-boot:run
 ```
 
-The app will start on: **http://localhost:8080** (unless you changed `PORT`).
+Aplicația va porni pe: **http://localhost:8081**
 
-## API quick peek
-The included Postman collection targets the **people** resource defined by the **Person** entity.
-Examples once the app is running:
-- `GET /people` — list all
-- `POST /people` — create (body: JSON person)
-- `GET /people/{personId}` — fetch one
-- `PUT /people/{personId}` — update
-- `DELETE /people/{personId}` — delete
 
-## Test with Postman
-1. Create/sign in to your **Postman** account;
-2. **Import** the collection file: [`postman_collection.json`];
-3. In Postman, verify the collection variables so that you know everything is set up correctly:
-   - `baseUrl` → `http://localhost:8080`
-   - `resource` → `people`
-4. Run the requests in order (the collection includes a test that remembers `personId` after create) 
+## Docker
 
-## Where it runs
-By default the app binds to `PORT` (default **8080**) on your machine
+### Construire și Rulare
+
+```bash
+cd device-service
+
+# Construire imagine
+docker build -t device-service .
+
+# Rulare container
+docker run -p 8081:8081 \
+  -e DB_IP=postgres-device \
+  -e DB_PORT=5433 \
+  -e DB_USER=postgres \
+  -e DB_PASSWORD=roxanna \
+  -e DB_DBNAME=device_database \
+  -e RABBITMQ_HOST=rabbitmq \
+  -e RABBITMQ_PORT=5672 \
+  -e RABBITMQ_USER=admin \
+  -e RABBITMQ_PASS=admin \
+  device-service
+```
+
+## API Endpoints
+
+Serviciul Device oferă următoarele endpoint-uri REST:
+
+### Gestionare Dispozitive
+
+#### `GET /devices`
+
+Returnează lista tuturor dispozitivelor.
+
+**Răspuns:** `200 OK`
+
+```json
+[
+  {
+    "id": "uuid",
+    "name": "Device Name",
+    "description": "Device Description",
+    "maxConsumption": 100.0
+  }
+]
+```
+
+#### `POST /devices`
+
+Creează un dispozitiv nou.
+
+**Request Body:**
+
+```json
+{
+  "name": "Device Name",
+  "description": "Device Description",
+  "maxConsumption": 100.0
+}
+```
+
+**Răspuns:** `201 Created` (cu header `Location`)
+
+#### `GET /devices/{id}`
+
+Returnează un dispozitiv după ID (UUID).
+
+**Răspuns:** `200 OK` sau `404 Not Found`
+
+#### `PUT /devices/{id}`
+
+Actualizează un dispozitiv existent.
+
+**Request Body:**
+
+```json
+{
+  "name": "Updated Name",
+  "description": "Updated Description",
+  "maxConsumption": 150.0
+}
+```
+
+**Răspuns:** `200 OK` sau `404 Not Found`
+
+#### `DELETE /devices/{id}`
+
+Șterge un dispozitiv după ID.
+
+**Răspuns:** `200 OK`, `404 Not Found` sau `500 Internal Server Error`
+
+### Asignare Dispozitive
+
+#### `POST /sync/assign/{userId}/{deviceId}`
+
+Asignează un dispozitiv unui utilizator.
+
+**Răspuns:** `200 OK`
+
+#### `DELETE /sync/assign/{userId}/{deviceId}`
+
+Deasignează un dispozitiv de la un utilizator.
+
+**Răspuns:** `200 OK` sau `400 Bad Request`
+
+#### `GET /sync/assign/user/{userId}`
+
+Returnează toate dispozitivele asignate unui utilizator.
+
+**Răspuns:** `200 OK`
+
+```json
+[
+  {
+    "id": "uuid",
+    "name": "Device Name",
+    "description": "Device Description",
+    "maxConsumption": 100.0
+  }
+]
+```
+
+#### `GET /sync/assign/allUsersDevices`
+
+Returnează toate dispozitivele asignate pentru toți utilizatorii.
+
+**Răspuns:** `200 OK`
+
+
+### Sincronizare Utilizatori
+
+#### `GET /sync/users`
+
+Returnează lista tuturor utilizatorilor (pentru sincronizare).
+
+**Răspuns:** `200 OK`
+
+#### `POST /sync/users`
+
+Creează un utilizator (pentru sincronizare).
+
+**Request Body:**
+
+```json
+{
+  "id": "uuid",
+  "name": "User Name",
+  "username": "username",
+  "email": "user@example.com"
+}
+```
+
+**Răspuns:** `200 OK`
+
+#### `PUT /sync/users/{id}`
+
+Actualizează un utilizator (pentru sincronizare).
+
+**Răspuns:** `200 OK`
+
+#### `DELETE /sync/users/{id}`
+
+Șterge un utilizator (pentru sincronizare).
+
+**Răspuns:** `200 OK`
+
+### Documentație API
+
+Specificația completă OpenAPI 3.0.3 este disponibilă în `device-service/device-api.yaml`.
+
+## RabbitMQ Integration
+
+Serviciul folosește RabbitMQ pentru sincronizarea utilizatorilor cu alte microservicii.
+
+### Exchange și Queue-uri
+
+- **Exchange:** `sync.exchange` (Topic Exchange)
+
+### Consumator (Device Service)
+
+Serviciul ascultă următoarele evenimente de la serviciul de utilizatori:
+
+- **Queue:** `device.user.created.queue`
+
+  - **Routing Key:** `device.userCreated`
+  - **Acțiune:** Creează utilizator local când este creat în serviciul de utilizatori
+
+- **Queue:** `device.user.updated.queue`
+
+  - **Routing Key:** `device.userUpdated`
+  - **Acțiune:** Actualizează utilizator local când este actualizat în serviciul de utilizatori
+
+- **Queue:** `device.user.deleted.queue`
+  - **Routing Key:** `device.userDeleted`
+  - **Acțiune:** Șterge utilizator local când este șters din serviciul de utilizatori
+
+### Producător (Device Service)
+
+Serviciul poate publica evenimente către alte microservicii:
+
+- **Routing Key:** `monitoring.deviceCreated`
+  - **Acțiune:** Notifică serviciul de monitoring când un dispozitiv este creat
+
+### Configurare RabbitMQ
+
+Configurația RabbitMQ se află în `RabbitMQConfig.java` și folosește:
+
+- **Jackson2JsonMessageConverter** pentru serializare/deserializare JSON
+- **TopicExchange** pentru routing flexibil
+- **Durable queues** pentru persistență
+
+## Testare
+
+### Testare cu Postman
+
+1. Creați/autentificați-vă în contul **Postman**
+2. **Importați** fișierul colecției: `device-service/postman_collection.json`
+3. În Postman, verificați variabilele colecției:
+   - `baseUrl` → `http://localhost:8081`
+   - `resource` → `devices`
+4. Rulați request-urile în ordine (colecția include teste care rețin `deviceId` după creare)
+
+### Testare Manuală
+
+Puteți testa endpoint-urile folosind `curl`:
+
+```bash
+# Obține toate dispozitivele
+curl http://localhost:8081/devices
+
+# Creează un dispozitiv
+curl -X POST http://localhost:8081/devices \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test Device","description":"Test","maxConsumption":50.0}'
+```
+
+## Tehnologii Utilizate
+
+- **Spring Boot 3.3.4** - Framework Java
+- **Java 21** - Limbaj de programare
+- **PostgreSQL** - Bază de date relațională
+- **JPA/Hibernate** - ORM pentru accesul la date
+- **RabbitMQ** - Message broker pentru comunicare asincronă
+- **Maven** - Management dependențe
+- **Docker** - Containerizare
+- **Lombok** - Reducere boilerplate code
+- **Jackson** - Serializare/deserializare JSON
+
+## Integrare cu Alte Servicii
+
+Serviciul se integrează cu:
+
+- **User Service** - prin RabbitMQ pentru sincronizare utilizatori
+- **Monitoring Service** - prin RabbitMQ pentru notificări despre dispozitive (opțional)
 
 ---
+

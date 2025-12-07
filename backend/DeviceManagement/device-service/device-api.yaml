@@ -1,0 +1,303 @@
+openapi: 3.0.3
+info:
+  title: Device Service API
+  description: API pentru gestionarea device-urilor și asignarea lor către utilizatori
+  version: 1.0.0
+servers:
+  - url: http://localhost
+
+paths:
+  /devices:
+    get:
+      summary: "Returnează lista tuturor device-urilor"
+      responses:
+        '200':
+          description: "Lista device-urilor"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceDTO'
+
+    post:
+      summary: "Creează un device nou"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceDetailsDTO'
+      responses:
+        '201':
+          description: "Device creat cu succes"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceDetailsDTO'
+
+  /devices/{id}:
+    get:
+      summary: "Returnează un device după ID"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Device găsit"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceDetailsDTO'
+        '404':
+          description: "Device-ul nu a fost găsit"
+
+    put:
+      summary: "Actualizează un device existent"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceDetailsDTO'
+      responses:
+        '200':
+          description: "Device actualizat cu succes"
+          content:
+            application/json:
+              schema:
+                type: string
+        '404':
+          description: "Device-ul nu a fost găsit"
+
+    delete:
+      summary: "Șterge un device după ID"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Device șters cu succes"
+          content:
+            application/json:
+              schema:
+                type: string
+        '404':
+          description: "Device-ul nu a fost găsit"
+        '500':
+          description: "Eroare internă a serverului"
+
+  /sync/assign/user/{userId}:
+    get:
+      summary: "Returnează device-urile unui utilizator"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Lista device-urilor utilizatorului"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceDTO'
+
+  /sync/assign/allUsersDevices:
+    get:
+      summary: "Returnează toate device-urile asignate utilizatorilor"
+      responses:
+        '200':
+          description: "Lista tuturor device-urilor pentru toți utilizatorii"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ViewUsersDevicesDTO'
+
+  /sync/assign/{userId}/{deviceId}:
+    post:
+      summary: "Asignează un device unui utilizator"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Device asignat cu succes"
+          content:
+            application/json:
+              schema:
+                type: string
+
+    delete:
+      summary: "Deasignează un device de la un utilizator"
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Device deasignat cu succes"
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: "Nu există relație între device și utilizator"
+
+  /sync/users:
+    get:
+      summary: "Returnează lista tuturor utilizatorilor"
+      responses:
+        '200':
+          description: "Lista utilizatorilor"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserD'
+
+    post:
+      summary: "Creează un utilizator"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserD'
+      responses:
+        '200':
+          description: "Utilizator creat cu succes"
+
+  /sync/users/{id}:
+    put:
+      summary: "Actualizează un utilizator"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserD'
+      responses:
+        '200':
+          description: "Utilizator actualizat cu succes"
+
+    delete:
+      summary: "Șterge un utilizator"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Utilizator șters cu succes"
+
+components:
+  schemas:
+    DeviceDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        maxConsumption:
+          type: number
+          format: double
+      required: [ id, name, description, maxConsumption ]
+
+    DeviceDetailsDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        maxConsumption:
+          type: number
+          format: double
+      required: [ name, description, maxConsumption ]
+
+    ViewUsersDevicesDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceDTO'
+      required: [ id, name, devices ]
+
+    UserD:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+      required: [ id, name, username, email ]

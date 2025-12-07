@@ -1,0 +1,119 @@
+openapi: 3.0.3
+info:
+  title: Auth Service API
+  description: API pentru autentificare și înregistrare utilizatori.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost
+
+paths:
+  /auth/login:
+    post:
+      summary: "Autentificare utilizator"
+      description: "Permite autentificarea unui utilizator existent și returnează un token JWT."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+      responses:
+        '200':
+          description: "Autentificare reușită"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+        '400':
+          description: "Cerere invalidă — câmpuri lipsă sau greșite"
+        '401':
+          description: "Autentificare eșuată — credentiale incorecte"
+
+  /auth/register:
+    post:
+      summary: "Înregistrare utilizator nou (doar admin)"
+      description: "Permite unui admin să creeze un utilizator nou. Necesită token JWT în header."
+      parameters:
+        - name: Authorization
+          in: header
+          required: true
+          description: "Token JWT cu rol ADMIN"
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: "Utilizator înregistrat cu succes"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+        '400':
+          description: "Date invalide pentru înregistrare"
+        '401':
+          description: "Neautorizat — token invalid sau lipsă"
+        '403':
+          description: "Acces interzis — doar adminii pot crea utilizatori"
+
+components:
+  schemas:
+    AuthenticationRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+      required: [username, password]
+
+    AuthenticationResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: "Token JWT generat după autentificare sau înregistrare"
+        authUserDTO:
+          $ref: '#/components/schemas/AuthDTO'
+      required: [token, authUserDTO]
+
+    RegisterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+        email:
+          type: string
+          format: email
+        address:
+          type: string
+        age:
+          type: integer
+      required: [name, username, password, email, address, age]
+
+    AuthDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+        role:
+          type: string
+          enum: [ADMIN, CLIENT, USER, GUEST]
+      required: [id, username, password, role]

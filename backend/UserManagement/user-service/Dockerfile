@@ -11,7 +11,7 @@ COPY ./src/ /user-service/src
 WORKDIR /user-service
 RUN mvn clean install -DskipTests
 
-FROM openjdk:25-jdk
+FROM eclipse-temurin:21-jdk
 WORKDIR /user-service
 COPY --from=build /user-service/target/user-service-0.0.1-SNAPSHOT.jar /user-service/user-service.jar
 EXPOSE 8083

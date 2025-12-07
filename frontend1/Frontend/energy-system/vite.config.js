@@ -3,25 +3,40 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+
+  define: {
+    global: "globalThis",
+  },
+
   css: {
     postcss: "./postcss.config.cjs",
   },
+
   server: {
     proxy: {
       "/auth": {
-        target: "http://localhost:8082", // <- Auth Service
+        target: "http://localhost:8082",
         changeOrigin: true,
-        secure: false,
       },
       "/users": {
-        target: "http://localhost:8083", // <- User Service
+        target: "http://localhost:8083",
         changeOrigin: true,
-        secure: false,
       },
       "/devices": {
-        target: "http://localhost:8081", // <- Device Service
+        target: "http://localhost:8081",
         changeOrigin: true,
-        secure: false,
+      },
+      "/monitoring": {
+        target: "http://localhost:8084",
+        changeOrigin: true,
+      },
+
+    
+      "/websocket": {
+        target: "http://localhost:8086",
+        ws: true,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/websocket/, "")
       },
     },
   },

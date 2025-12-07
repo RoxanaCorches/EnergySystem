@@ -18,22 +18,15 @@ public class AuthController {
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
+
     @PostMapping("/register")
-    public ResponseEntity<AuthenticationResponse> register(
-            @RequestBody RegisterRequest request,
-            @RequestHeader("Authorization") String authorizationHeader) {
-
-        // Extragem token-ul din header (dacă vine în format "Bearer <token>")
-        String adminToken = authorizationHeader.replace("Bearer ", "");
-
+    public ResponseEntity<AuthenticationResponse> register(@RequestBody RegisterRequest request, @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
+        String adminToken = (authorizationHeader != null) ? authorizationHeader.replace("Bearer ", "") : null;
         return ResponseEntity.ok(authService.register(request, adminToken));
     }
 
-
     @PostMapping("/login")
-    public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest request) {
+    public ResponseEntity<AuthenticationResponse> login(@RequestBody AuthenticationRequest request) {
         return ResponseEntity.ok(authService.login(request));
     }
-
-
 }

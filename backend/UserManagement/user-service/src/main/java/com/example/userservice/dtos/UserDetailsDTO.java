@@ -1,15 +1,14 @@
 package com.example.userservice.dtos;
-
-
-import com.example.userservice.dtos.validators.annotation.AgeLimit;
 import com.example.userservice.entities.Role;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import java.util.Objects;
+
+import java.io.Serializable;
 import java.util.UUID;
 
-public class UserDetailsDTO {
+public class UserDetailsDTO implements Serializable {
+    private static final long serialVersionUID = 1L;
     private UUID id;
 
     @NotBlank(message = "name is required")
@@ -25,7 +24,6 @@ public class UserDetailsDTO {
     @NotNull(message = "role is required")
     private Role role;
     @NotNull(message = "age is required")
-    @AgeLimit(value = 18)
     private Integer age;
 
     public UserDetailsDTO() {}
@@ -103,24 +101,5 @@ public class UserDetailsDTO {
 
     public void setAge(Integer age) {
         this.age = age;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        UserDetailsDTO that = (UserDetailsDTO) o;
-        return age == that.age &&
-                Objects.equals(name, that.name) &&
-                Objects.equals(address, that.address)&&
-                Objects.equals(email, that.email) &&
-                Objects.equals(role, that.role) &&
-                Objects.equals(username, that.username) &&
-                Objects.equals(password, that.password);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, name, username, password, address, email, age, role);
     }
 }

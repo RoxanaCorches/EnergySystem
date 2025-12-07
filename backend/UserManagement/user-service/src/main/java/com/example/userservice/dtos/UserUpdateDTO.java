@@ -1,14 +1,11 @@
 package com.example.userservice.dtos;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
-
+import java.io.Serializable;
 import java.util.UUID;
 
-public class UserUpdateDTO {
+public class UserUpdateDTO implements Serializable {
 
     private UUID id;
-
     private String name;
     private String username;
     private String password;
