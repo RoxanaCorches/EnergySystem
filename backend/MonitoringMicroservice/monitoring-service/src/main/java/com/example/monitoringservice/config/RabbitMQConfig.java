@@ -30,7 +30,6 @@ public class RabbitMQConfig {
    // public static final String OVERCONSUMPTION_QUEUE = "overconsumption.queue";
     public static final String MONITORING_WEBSOCKET = "monitoring.overconsumption";
 
-
     public static final String INGEST_QUEUE_PREFIX = "ingest.queue.";
 
     @Bean

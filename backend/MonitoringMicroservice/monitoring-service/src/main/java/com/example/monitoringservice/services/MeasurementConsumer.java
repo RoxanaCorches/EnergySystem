@@ -1,6 +1,5 @@
 package com.example.monitoringservice.services;
 
-import com.example.monitoringservice.config.RabbitMQConfig;
 import com.example.monitoringservice.dtos.MeasurementDTO;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,5 +31,4 @@ public class MeasurementConsumer {
     public void receiveMeasurement(MeasurementDTO msg) {
         monitoringService.processMeasurement(msg);
     }
-
 }

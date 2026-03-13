@@ -46,7 +46,6 @@ http:
         - strip-websocket-prefix
       service: websocket-service
 
-
     chat:
       rule: "Host(`localhost`) && PathPrefix(`/chat`)"
       entryPoints:

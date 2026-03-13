@@ -20,7 +20,7 @@ public class RabbitMQConfig {
     //consumator, de la simulator
     public static final String DEVICE_BALANCING_QUEUE = "device.measurements";
 
-    // prefix UNIC pentru cozi de ingestie
+    // cozi de ingestie
     public static final String INGEST_QUEUE_PREFIX = "ingest.queue.";
 
     @Value("${LB_REPLICAS}")
@@ -39,7 +39,6 @@ public class RabbitMQConfig {
     @Bean
     public Declarables ingestionQueues() {
         List<Declarable> list = new ArrayList<>();
-
         for (int i = 1; i <= replicas; i++) {
             String queueName = INGEST_QUEUE_PREFIX + i;
             String routingKey = "ingest." + i;             
@@ -48,11 +47,9 @@ public class RabbitMQConfig {
             Binding binding = BindingBuilder.bind(queue)
                     .to(exchange())
                     .with(routingKey);
-
             list.add(queue);
             list.add(binding);
         }
-
         return new Declarables(list);
     }
 

@@ -7,13 +7,10 @@ const WebSocketContext = createContext(null);
 export const WebSocketProvider = ({ children }) => {
   const [alerts, setAlerts] = useState([]);
 
-  // CHAT CLIENT ↔ BOT
   const [chatMessages, setChatMessages] = useState([]);
 
-  // CHAT CLIENT ↔ ADMIN (client UI)
   const [adminMessages, setAdminMessages] = useState([]);
 
-  // CHAT CLIENT ↔ ADMIN (admin UI)
   const [adminPanelMessages, setAdminPanelMessages] = useState([]);
 
   const userId = localStorage.getItem("idUser");
@@ -25,16 +22,10 @@ export const WebSocketProvider = ({ children }) => {
     stompClient.connect({}, () => {
       console.log("CONNECTED WebSocket");
 
-      // ----------------------------------
-      // 🔥 OVERCONSUMPTION ALERTS
-      // ----------------------------------
       stompClient.subscribe("/topic/overconsumption", (msg) => {
         setAlerts((prev) => [...prev, JSON.parse(msg.body)]);
       });
 
-      // ----------------------------------
-      // 🤖 BOT → CLIENT
-      // ----------------------------------
       stompClient.subscribe(`/topic/bot/${userId}`, (msg) => {
         setChatMessages((prev) => [
           ...prev,
@@ -42,10 +33,6 @@ export const WebSocketProvider = ({ children }) => {
         ]);
       });
 
-      // ----------------------------------
-      // 🟢 ADMIN → CLIENT
-      // client primește mesajele adminului
-      // ----------------------------------
       stompClient.subscribe(`/topic/client/${userId}`, (msg) => {
         setAdminMessages((prev) => [
           ...prev,
@@ -53,10 +40,7 @@ export const WebSocketProvider = ({ children }) => {
         ]);
       });
 
-      // ----------------------------------
-      // 🔵 CLIENT → ADMIN
-      // adminul primește mesajele clientului
-      // ----------------------------------
+    
       stompClient.subscribe(`/topic/support/incoming`, (msg) => {
         const parsed = JSON.parse(msg.body);
         setAdminPanelMessages((prev) => [
@@ -67,9 +51,7 @@ export const WebSocketProvider = ({ children }) => {
     });
   }, [userId]);
 
-  // --------------------------
-  // CLIENT → BOT
-  // --------------------------
+  
   const addUserMessage = (text) => {
     setChatMessages((prev) => [...prev, { sender: "user", text }]);
   };
@@ -82,9 +64,7 @@ export const WebSocketProvider = ({ children }) => {
     });
   };
 
-  // --------------------------
-  // CLIENT → ADMIN
-  // --------------------------
+  
   const addAdminUserMessage = (text) => {
     setAdminMessages((prev) => [...prev, { sender: "user", text }]);
   };
@@ -97,15 +77,10 @@ export const WebSocketProvider = ({ children }) => {
     });
   };
 
-
-
-
     const addAdminPanelMessage = (text) => {
     setAdminPanelMessages((prev) => [...prev, { sender: "user", text }]);
   };
-  // --------------------------
-  // ADMIN → CLIENT
-  // --------------------------
+
   const adminSendToClient = async (targetUserId, text) => {
     await fetch("/chat/api/support/chat/admin/reply", {
       method: "POST",
@@ -124,12 +99,12 @@ export const WebSocketProvider = ({ children }) => {
         addUserMessage,
         sendToBot,
 
-        // CHAT CLIENT UI ↔ ADMIN
+        // CHAT CLIENT UI
         adminMessages,
         addAdminUserMessage,
         sendToAdmin,
 
-        // CHAT ADMIN UI ↔ CLIENT
+        // CHAT ADMIN UI 
         adminPanelMessages,
         addAdminPanelMessage,
         adminSendToClient

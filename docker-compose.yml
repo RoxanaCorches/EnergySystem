@@ -1,7 +1,6 @@
 version: "3.9"
 
 services:
-
   frontend-service:
     build: ./frontend1/Frontend/energy-system
     container_name: frontend-service
@@ -25,12 +24,10 @@ services:
       DB_USER: postgres
       DB_PASSWORD: roxanna
       DB_DBNAME: credential_database
-
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: admin
       RABBITMQ_PASS: admin
-
     networks:
       - proxy-network
     labels:
@@ -53,15 +50,12 @@ services:
       DB_USER: postgres
       DB_PASSWORD: roxanna
       DB_DBNAME: user_database
-
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: admin
       RABBITMQ_PASS: admin
-
       DEVICE_SERVICE_URL: http://device-service:8081
       AUTH_SERVICE_URL: http://auth-service:8082
-
     networks:
       - proxy-network
     labels:
@@ -82,12 +76,10 @@ services:
       DB_USER: postgres
       DB_PASSWORD: roxanna
       DB_DBNAME: device_database
-
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: admin
       RABBITMQ_PASS: admin
-
     networks:
       - proxy-network
     labels:
@@ -95,10 +87,69 @@ services:
       - "traefik.http.routers.device.rule=Host(`localhost`) && (PathPrefix(`/devices`) || PathPrefix(`/sync`))"
       - "traefik.http.services.device.loadbalancer.server.port=8081"
 
+  monitoring-service-1:
+    build: ./backend/MonitoringMicroservice/monitoring-service
+    container_name: monitoring-service-1
+    restart: always
+    depends_on:
+      postgres-monitoring:
+        condition: service_healthy
+    environment:
+      INSTANCE_ID: "1"
+      DB_IP: postgres-monitoring
+      DB_PORT: 5433
+      DB_USER: postgres
+      DB_PASSWORD: roxanna
+      DB_DBNAME: monitoring_database
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+    networks:
+      - proxy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.monitoring1.rule=Host(`localhost`) && PathPrefix(`/monitoring`)"
+      - "traefik.http.services.monitoring1.loadbalancer.server.port=8084"
 
+  monitoring-service-2:
+    build: ./backend/MonitoringMicroservice/monitoring-service
+    container_name: monitoring-service-2
+    restart: always
+    depends_on:
+      postgres-monitoring:
+        condition: service_healthy
+    environment:
+      INSTANCE_ID: "2"
+      DB_IP: postgres-monitoring
+      DB_PORT: 5433
+      DB_USER: postgres
+      DB_PASSWORD: roxanna
+      DB_DBNAME: monitoring_database
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+    networks:
+      - proxy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.monitoring2.rule=Host(`localhost`) && PathPrefix(`/monitoring`)"
+      - "traefik.http.services.monitoring2.loadbalancer.server.port=8084"
 
-
-
+  devicesimulator-service:
+    build: ./backend/DeviceDataSimulator/devicesimulator-service
+    container_name: devicesimulator-service
+    restart: always
+    depends_on:
+      - rabbitmq
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+    networks:
+      - proxy-network
 
   websocket-service:
     build: ./backend/WebSocketMicroservice/websocket-service
@@ -132,11 +183,22 @@ services:
       - "traefik.http.routers.chat.rule=Host(`localhost`) && PathPrefix(`/chat`)"
       - "traefik.http.services.chat.loadbalancer.server.port=8087"
 
-
-
-# -------------------------------------------------------------
-# DATABASES
-# -------------------------------------------------------------
+  balancing-service:
+    build: ./backend/LoadBalancingMicroservice/balancing-service
+    container_name: balancing-service
+    restart: always
+    environment:
+      LB_REPLICAS: "2"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin
+    networks:
+      - proxy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.balancing.rule=Host(`localhost`) && PathPrefix(`/balancing`)"
+      - "traefik.http.services.balancing.loadbalancer.server.port=8088"
 
   postgres-auth:
     image: postgres:15
@@ -222,11 +284,6 @@ services:
     networks:
       - proxy-network
 
-
-
-# -------------------------------------------------------------
-# RABBITMQ
-# -------------------------------------------------------------
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: rabbitmq
@@ -251,11 +308,21 @@ services:
       - "traefik.http.routers.rabbit.rule=Host(`localhost`) && PathPrefix(`/rabbit`)"
       - "traefik.http.services.rabbit.loadbalancer.server.port=15672"
 
+  traefik:
+    image: traefik:v3.6
+    container_name: traefik
+    restart: always
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik.yml:/etc/traefik/traefik.yml:ro"
+      - "./dynamic:/etc/traefik/dynamic:ro"
+      - "./logs:/var/log/traefik"
+    networks:
+      - proxy-network
 
-
-# -------------------------------------------------------------
-# NETWORKS & VOLUMES
-# -------------------------------------------------------------
 networks:
   proxy-network:
     name: proxy-network

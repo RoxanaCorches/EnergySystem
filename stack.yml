@@ -250,10 +250,8 @@ services:
   frontend-service:
     image: frontend-service:latest
     networks:
-      - proxy-network
-    deploy:
-      replicas: 1
+    - proxy-network
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`localhost`)"
-      - "traefik.http.services.frontend.loadbalancer.server.port=5173"
+    - "traefik.enable=true"
+    - "traefik.http.routers.frontend.rule=Host(`localhost`)"
+    - "traefik.http.services.frontend.loadbalancer.server.port=5173" # portul nginx

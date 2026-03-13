@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/.." vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/Authentication" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/CustomerSupportMicroservice" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/DeviceDataSimulator" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/DeviceManagement" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/LoadBalancingMicroservice" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/MonitoringMicroservice" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/UserManagement" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/WebSocketMicroservice" vcs="Git" />
+  </component>
+</project>

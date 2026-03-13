@@ -10,8 +10,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-
-
 @Service
 public class DeviceDataSimulatorService {
     private final RabbitTemplate rabbitTemplate;
@@ -31,15 +29,12 @@ public class DeviceDataSimulatorService {
         try {
             double consumption = EnergyPatternGenerator.generateConsumption();
             LocalDateTime timestamp = LocalDateTime.now();
-
             Measurement measurement = new Measurement(timestamp, deviceId, consumption);
 
-            // trimite către Load Balancer queue
+            //datele sunt trimise spre load balancing, nu spre monitoring
             rabbitTemplate.convertAndSend("device.measurements", measurement);
-
             System.out.printf("Sent -> Device %s -> value: %s%n",
                     deviceId, measurement.getMeasurementValue());
-
         } catch (Exception e) {
             System.err.println("Error sending data: " + e.getMessage());
         }

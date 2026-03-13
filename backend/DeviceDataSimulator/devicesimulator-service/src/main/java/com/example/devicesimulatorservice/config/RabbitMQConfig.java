@@ -17,7 +17,6 @@ public class RabbitMQConfig {
         return new Queue(DEVICE_MEASUREMENTS_QUEUE, true);
     }
 
-
     @Bean
     public MessageConverter messageConverter(ObjectMapper objectMapper) {
         return new Jackson2JsonMessageConverter(objectMapper);

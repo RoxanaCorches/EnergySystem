@@ -35,10 +35,9 @@ public class MonitoringService {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-
     private void publishOverconsumption(UUID deviceId, double currentValue, double limit) {
-
         Map<String, Object> message = new HashMap<>();
+
         message.put("deviceId", deviceId.toString());
         message.put("currentValue", currentValue);
         message.put("limit", limit);
@@ -73,12 +72,9 @@ public class MonitoringService {
 
         double maxConsumption = device.getMaxConsumption();
 
-        System.out.println("\n--- Incoming measurement ---");
         System.out.println("deviceId = " + deviceId);
         System.out.println("value = " + value);
         System.out.println("maxConsumption = " + maxConsumption);
-
-
 
         if (value > maxConsumption) {
             publishOverconsumption(deviceId, value, maxConsumption);
@@ -105,28 +101,19 @@ public class MonitoringService {
         } else {
 
             double accumulated = existing.getTotalKwh() + value;
-
             if (accumulated > maxConsumption) {
                 publishOverconsumption(deviceId, accumulated, maxConsumption);
                 accumulated = maxConsumption;
                 System.out.println("Cumulative hourly consumption capped to max: " + accumulated);
             }
-
             existing.setTotalKwh(accumulated);
             repository.save(existing);
         }
 
 
-        System.out.printf(
-                "Saved hourly: device=%s hour=%s +%.3f kWh%n",
-                deviceId, hourStart, value
-        );
+        System.out.printf("Saved hourly: device=%s hour=%s +%.3f kWh%n", deviceId, hourStart, value);
     }
 
-
-    /** -------------------------------------------------------------
-     *  GET DAILY CONSUMPTIONS
-     * ------------------------------------------------------------- */
     public List<HourlyEnergyConsumption> getConsumptionsForDay(
             UUID deviceId,
             LocalDateTime start,
